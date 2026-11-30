@@ -26,5 +26,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
         void SetPlayerSkin(EPlayerSkin skin);
         int GetStockNum();
         void SetStockNum(int stock);
+        double GetStageTime(EWorldStage stage);
+        void SetStageTime(EWorldStage stage, double time);
     }
 }

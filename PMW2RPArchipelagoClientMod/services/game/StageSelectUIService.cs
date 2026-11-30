@@ -1,7 +1,8 @@
 ﻿using Il2Cpp;
 using MelonLoader;
-using PMW2RPArchipelagoClientMod.models.data;
 using PMW2RPArchipelagoClientMod.services.client;
+using PMW2RPArchipelagoClientMod.services.items.item;
+using PMW2RPArchipelagoClientMod.services.items.item.items;
 
 namespace PMW2RPArchipelagoClientMod.services.game
 {
@@ -45,7 +46,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 {
                     continue;
                 }
-                bool stageUnlocked = isLevelRando ? _unlocks.Stages.GetValueOrDefault(stage, false) : _gameSaveDataService.GetStageFlag(stage) != EStageFlag.Locked;
+                bool stageUnlocked = isLevelRando ? StageItem.IsStageReceived(_unlocks, stage) : _gameSaveDataService.GetStageFlag(stage) != EStageFlag.Locked;
                 if (stageUnlocked)
                 {
                     continue;

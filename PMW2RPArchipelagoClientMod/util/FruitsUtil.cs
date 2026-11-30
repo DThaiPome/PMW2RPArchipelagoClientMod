@@ -1,5 +1,6 @@
 ﻿using Il2Cpp;
-using PMW2RPArchipelagoClientMod.models.data;
+using PMW2RPArchipelagoClientMod.services.items.item;
+using PMW2RPArchipelagoClientMod.services.items.item.items;
 
 namespace PMW2RPArchipelagoClientMod.util
 {
@@ -12,7 +13,7 @@ namespace PMW2RPArchipelagoClientMod.util
                 return true;
             }
             EFruits fruit = (EFruits)(item - EItem.Cherry);
-            return unlocks.FruitSwitches.Contains(fruit);
+            return FruitSwitchItem.IsFruitSwitchReceived(unlocks, fruit);
         }
     }
 }

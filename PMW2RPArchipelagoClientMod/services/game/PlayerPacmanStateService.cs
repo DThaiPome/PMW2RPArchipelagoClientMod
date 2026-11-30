@@ -1,12 +1,12 @@
 ﻿using Il2Cpp;
-using MelonLoader;
 using PMW2RPArchipelagoClientMod.models.data;
+using PMW2RPArchipelagoClientMod.services.items.item;
+using PMW2RPArchipelagoClientMod.services.items.item.items;
 
 namespace PMW2RPArchipelagoClientMod.services.game
 {
-    public class PlayerPacmanStateService
+    public class PlayerPacmanStateService : IPlayerPacmanStateService
     {
-        private MelonMod _melonMod;
         private IUnlocksSource _unlocksSource;
         private ActiveSceneService _activeSceneService;
 
@@ -23,20 +23,13 @@ namespace PMW2RPArchipelagoClientMod.services.game
         private bool _isInMoveState;
         private bool _isUIVisible;
 
-        public PlayerPacmanStateService(MelonMod melonMod,
-            IUnlocksSource unlocksSource,
+        public PlayerPacmanStateService(IUnlocksSource unlocksSource,
             ActiveSceneService activeSceneService)
         {
-            _melonMod = melonMod;
             _unlocksSource = unlocksSource;
+            _activeSceneService = activeSceneService;
 
             _skipEndJump = false;
-            _activeSceneService = activeSceneService;
-        }
-
-        public void OnLateUpdate()
-        {
-
         }
 
         public void PushSkipEndJump()
@@ -54,7 +47,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
         public void SetSuperDK(PlayerPacman __instance)
         {
             _setSuperDKDefaults(__instance);
-            if (_unlocksSource.DolphinKick != ProgressiveDolphinKick.SuperDolphinKick)
+            if (MovesetItem.GetDolphinKickLevel(_unlocksSource) != ProgressiveDolphinKick.SuperDolphinKick)
             {
                 __instance.scSwimSDKChargeTimeMin = -1;
                 __instance.scSwimSDKChargeTimeMax = -1;

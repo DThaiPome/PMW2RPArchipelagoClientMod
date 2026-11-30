@@ -1,6 +1,6 @@
 ﻿using Il2CppCriWare;
 using MelonLoader;
-using PMW2RPArchipelagoClientMod.models.data;
+using PMW2RPArchipelagoClientMod.services.items.item;
 using PMW2RPArchipelagoClientMod.util;
 
 namespace PMW2RPArchipelagoClientMod.services.traps
@@ -20,12 +20,21 @@ namespace PMW2RPArchipelagoClientMod.services.traps
         private long _msSinceVoiceLine;
 
         private int _voiceClipsRemaining;
+
+        private int _pendingVoiceLineTraps;
         
 
         public VoiceLineTrapService(MelonMod melonMod, IUnlocksSource unlocks)
         {
             _melonMod = melonMod;
             _unlocks = unlocks;
+
+            _unlocks.ConsumablesDelegates.OnTriggerVoiceLineTrap += _onTriggerVoiceLineTrap;
+        }
+
+        private void _onTriggerVoiceLineTrap()
+        {
+            _pendingVoiceLineTraps++;
         }
 
         private void _resetCooldown()
@@ -54,8 +63,9 @@ namespace PMW2RPArchipelagoClientMod.services.traps
             {
                 _triggerVoiceClip();
             }
-            else if (_unlocks.DequeueVoiceLineTrap())
+            else if (_pendingVoiceLineTraps > 0)
             {
+                _pendingVoiceLineTraps--;
                 _startVoiceClips();
             }
         }

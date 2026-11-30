@@ -3,6 +3,8 @@ using MelonLoader;
 using PMW2RPArchipelagoClientMod.models.data;
 using PMW2RPArchipelagoClientMod.services.client;
 using UnityEngine;
+using PMW2RPArchipelagoClientMod.services.items.item.items;
+using PMW2RPArchipelagoClientMod.services.items.item;
 
 namespace PMW2RPArchipelagoClientMod.services.game
 {
@@ -12,9 +14,9 @@ namespace PMW2RPArchipelagoClientMod.services.game
         private IUnlocksSource _unlocks;
         private IAPConnectionService _apConnectionService;
 
-        private Dictionary<GoldenFruitItem, GameObject> _goldenFruitObjs = new Dictionary<GoldenFruitItem, GameObject>();
-        private Dictionary<GoldenFruitItem, GameObject> _fruitParentObjs = new Dictionary<GoldenFruitItem, GameObject>();
-        private Dictionary<PastKeyItem, GameObject> _keyObjs = new Dictionary<PastKeyItem, GameObject>();
+        private Dictionary<GoldenFruitKind, GameObject> _goldenFruitObjs = new Dictionary<GoldenFruitKind, GameObject>();
+        private Dictionary<GoldenFruitKind, GameObject> _fruitParentObjs = new Dictionary<GoldenFruitKind, GameObject>();
+        private Dictionary<PastKeyKind, GameObject> _keyObjs = new Dictionary<PastKeyKind, GameObject>();
 
         private bool _shouldSync = false;
 
@@ -114,7 +116,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 return;
             }
 
-            for (PastKeyItem key = PastKeyItem.WindyWoodsKey; key < PastKeyItem.MAX; key++)
+            for (PastKeyKind key = PastKeyKind.WindyWoodsKey; key < PastKeyKind.MAX; key++)
             {
                 Transform rootPos = _rootPosTransformFromKey(key);
                 if (rootPos == null)
@@ -137,10 +139,10 @@ namespace PMW2RPArchipelagoClientMod.services.game
             }
         }
 
-        private void _syncObjRefsFromGoldenFruit(Dictionary<GoldenFruitItem, GameObject> objs, Func<GoldenFruitItem, GameObject> fruitToObj)
+        private void _syncObjRefsFromGoldenFruit(Dictionary<GoldenFruitKind, GameObject> objs, Func<GoldenFruitKind, GameObject> fruitToObj)
         {
 
-            for (GoldenFruitItem fruit = GoldenFruitItem.GoldenCherry; fruit < GoldenFruitItem.MAX; fruit++)
+            for (GoldenFruitKind fruit = GoldenFruitKind.Cherry; fruit < GoldenFruitKind.MAX; fruit++)
             {
                 GameObject obj = fruitToObj(fruit);
                 if (obj == null)
@@ -163,12 +165,12 @@ namespace PMW2RPArchipelagoClientMod.services.game
 
         private void _syncKeysVisibility()
         {
-            _syncObjVisibilityToUnlocks(_keyObjs, _unlocks.PastKeys.Contains);
+            _syncObjVisibilityToUnlocks(_keyObjs, key => PastKeyItem.IsPastKeyReceived(_unlocks, key));
         }
 
-        private void _syncObjVisibilityToGoldenFruitUnlocks(Dictionary<GoldenFruitItem, GameObject> objs)
+        private void _syncObjVisibilityToGoldenFruitUnlocks(Dictionary<GoldenFruitKind, GameObject> objs)
         {
-            _syncObjVisibilityToUnlocks(objs, _unlocks.GoldenFruit.Contains);
+            _syncObjVisibilityToUnlocks(objs, fruit => GoldenFruitItem.IsGoldenFruitReceived(_unlocks, fruit));
         }
 
         private void _syncObjVisibilityToUnlocks<T>(Dictionary<T, GameObject> objs, Func<T, bool> isUnlocked)
@@ -185,42 +187,42 @@ namespace PMW2RPArchipelagoClientMod.services.game
             }
         }
 
-        private GameObject _objFromFruit(GoldenFruitItem fruit)
+        private GameObject _objFromFruit(GoldenFruitKind fruit)
         {
             return GameObject.Find(fruit switch
             {
-                GoldenFruitItem.GoldenCherry => "SM_Fruit_Cherries_Gold",
-                GoldenFruitItem.GoldenStrawberry => "SM_Fruit_Berry_Gold",
-                GoldenFruitItem.GoldenApple => "SM_Fruit_Apple_Gold",
-                GoldenFruitItem.GoldenOrange => "SM_Fruit_Orange_Gold",
-                GoldenFruitItem.GoldenMelon => "SM_Fruit_Melon_Gold",
+                GoldenFruitKind.Cherry => "SM_Fruit_Cherries_Gold",
+                GoldenFruitKind.Strawberry => "SM_Fruit_Berry_Gold",
+                GoldenFruitKind.Apple => "SM_Fruit_Apple_Gold",
+                GoldenFruitKind.Orange => "SM_Fruit_Orange_Gold",
+                GoldenFruitKind.Melon => "SM_Fruit_Melon_Gold",
                 _ => throw new NotImplementedException("weird golden fruit")
             });
         }
 
-        private GameObject _parentObjFromFruit(GoldenFruitItem fruit)
+        private GameObject _parentObjFromFruit(GoldenFruitKind fruit)
         {
             return GameObject.Find(fruit switch
             {
-                GoldenFruitItem.GoldenCherry => "Fruits_Cherries",
-                GoldenFruitItem.GoldenStrawberry => "Fruits_Strawberry",
-                GoldenFruitItem.GoldenApple => "Fruits_Apple",
-                GoldenFruitItem.GoldenOrange => "Fruits_Orange",
-                GoldenFruitItem.GoldenMelon => "Fruits_Melon",
+                GoldenFruitKind.Cherry => "Fruits_Cherry",
+                GoldenFruitKind.Strawberry => "Fruits_Strawberry",
+                GoldenFruitKind.Apple => "Fruits_Apple",
+                GoldenFruitKind.Orange => "Fruits_Orange",
+                GoldenFruitKind.Melon => "Fruits_Melon",
                 _ => throw new NotImplementedException("weird golden fruit")
             });
         }
 
-        private Transform _rootPosTransformFromKey(PastKeyItem key)
+        private Transform _rootPosTransformFromKey(PastKeyKind key)
         {
             GameObject areaLockObj = GameObject.Find(key switch
             {
-                PastKeyItem.WindyWoodsKey => "AreaLock_Area2_Past",
-                PastKeyItem.ThunderSnowMountainKey => "AreaLock_Area3_Past",
-                PastKeyItem.FieryCavernsKey => "AreaLock_Area4_Past",
-                PastKeyItem.DimUnderwatersKey => "AreaLock_Area5_Past",
-                PastKeyItem.GhostIslandKey => "AreaLock_Area6_Past",
-                PastKeyItem.MAX => throw new NotImplementedException(),
+                PastKeyKind.WindyWoodsKey => "AreaLock_Area2_Past",
+                PastKeyKind.ThunderSnowMountainKey => "AreaLock_Area3_Past",
+                PastKeyKind.FieryCavernsKey => "AreaLock_Area4_Past",
+                PastKeyKind.DimUnderwatersKey => "AreaLock_Area5_Past",
+                PastKeyKind.GhostIslandKey => "AreaLock_Area6_Past",
+                PastKeyKind.MAX => throw new NotImplementedException(),
                 _ => throw new NotImplementedException("weird key")
             });
             if (areaLockObj == null)
@@ -228,7 +230,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 return null;
             }
 
-            return areaLockObj.transform.Find(key == PastKeyItem.GhostIslandKey ? "RootPos (1)" : "RootPos");
+            return areaLockObj.transform.Find(key == PastKeyKind.GhostIslandKey ? "RootPos (1)" : "RootPos");
         }
     }
 }

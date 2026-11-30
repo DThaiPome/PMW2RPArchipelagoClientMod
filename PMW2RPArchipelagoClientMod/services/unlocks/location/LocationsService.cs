@@ -1,0 +1,112 @@
+﻿using MelonLoader;
+using PMW2RPArchipelagoClientMod.models.data;
+using PMW2RPArchipelagoClientMod.services.client;
+using PMW2RPArchipelagoClientMod.services.items.location.locations.@base;
+using PMW2RPArchipelagoClientMod.services.unlocks.registry;
+
+namespace PMW2RPArchipelagoClientMod.services.items.location
+{
+    public class LocationsService : ILocationsService, ILocationsDispatcher
+    {
+        private MelonMod _melonMod;
+        private IAPConnectionService _apConnectionService;
+        private IIdMapperService _idMapperService;
+
+        private HashSet<long> _clearedLocations = new HashSet<long>();
+        private HashSet<long> _sentLocations = new HashSet<long>();
+
+        public GoalBossOption? GoalBoss => _apConnectionService?.GoalBoss;
+
+        public LocationsService(MelonMod melonMod,
+            IAPConnectionService apConnectionService,
+            IIdMapperService idMapperService)
+        {
+            _melonMod = melonMod;
+            _apConnectionService = apConnectionService;
+            _idMapperService = idMapperService;
+
+            _apConnectionService.InitLocations += _onInitLocations;
+            _apConnectionService.LocationCheckedRemotely += _onLocationCheckedRemotely;
+        }
+
+        private void _onInitLocations(IReadOnlyList<long> locationIds)
+        {
+            _resetLocations();
+            foreach (long id in locationIds)
+            {
+                _receiveLocation(id);
+            }
+        }
+
+        private void _onLocationCheckedRemotely(long locationId)
+        {
+            _receiveLocation(locationId);
+        }
+
+        private void _receiveLocation(long locationId)
+        {
+            if (_idMapperService.TryGetLocationFromId(locationId, out var location))
+            {
+                location.Clear(this);
+            }
+        }
+
+        private void _resetLocations()
+        {
+            _clearedLocations.Clear();
+            _sentLocations.Clear();
+        }
+
+        public void Clear(IUnlockableLocation location)
+        {
+            _clearLocation(location);
+        }
+
+        public void ClearLocation(IUnlockableLocation location)
+        {
+            _clearLocation(location);
+        }
+
+        private void _clearLocation(IUnlockableLocation location)
+        {
+            _clearedLocations.Add(location.Id);
+        }
+
+        public bool IsCleared(IUnlockableLocation location)
+        {
+            return _clearedLocations.Contains(location.Id);
+        }
+
+        public void OnLateUpdate()
+        {
+            _sendLocationsCleared();
+        }
+
+        private void _sendLocationsCleared()
+        {
+            foreach (var locationId in _clearedLocations)
+            {
+                if (!_sendLocationClearedIfNeeded(locationId))
+                {
+                    continue;
+                }
+            }
+        }
+
+        private bool _sendLocationClearedIfNeeded(long id)
+        {
+            if (_sentLocations.Contains(id))
+            {
+                return false;
+            }
+            _apConnectionService.SendLocationChecked(id);
+            _sentLocations.Add(id);
+            return true;
+        }
+
+        public bool IsCleared(long id)
+        {
+            return _clearedLocations.Contains(id);
+        }
+    }
+}

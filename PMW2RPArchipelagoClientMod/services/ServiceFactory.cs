@@ -1,33 +1,38 @@
 ﻿using MelonLoader;
-using PMW2RPArchipelagoClientMod.models.data;
 using PMW2RPArchipelagoClientMod.services.client;
 using PMW2RPArchipelagoClientMod.services.game;
-using PMW2RPArchipelagoClientMod.services.items;
-using PMW2RPArchipelagoClientMod.services.items.debug;
-using PMW2RPArchipelagoClientMod.services.items.mapping;
+using PMW2RPArchipelagoClientMod.services.game.compat;
+using PMW2RPArchipelagoClientMod.services.items.item;
+using PMW2RPArchipelagoClientMod.services.items.location;
 using PMW2RPArchipelagoClientMod.services.traps;
+using PMW2RPArchipelagoClientMod.services.unlocks.item;
+using PMW2RPArchipelagoClientMod.services.unlocks.registry;
+using PMW2RPArchipelagoClientMod.services.util;
 
 namespace PMW2RPArchipelagoClientMod.services
 {
     public class ServiceFactory
     {
         private static MelonMod _melonMod = null;
-        private static DebugUnlockService _debugUnlockService = null;
-        private static UnlocksService _releaseUnlocksService = null;
-        private static DebuggableUnlocksService _comboUnlocksService = null;
         private static PlayerPacmanStateService _playerPacmanStateService = null;
         private static LevelUnlockSyncService _levelUnlockSyncService = null;
         private static ActiveSceneService _activeSceneService = null;
         private static IGameSaveDataService _gameSaveDataService = null;
         private static IAPConnectionService _apConnectionService = null;
         private static IAPSessionService _apSessionService = null;
-        private static ICheckIdMapperService _checkIdMapperService = null;
-        private static ILocationsService _locationsService = null;
         private static StageDataPatchService _stageDataPatchService = null;
         private static StageSelectCinematicService _stageSelectCinematicService = null;
         private static VoiceLineTrapService _voiceLineTrapService = null;
         private static StageSelectUIService _stageSelectUIService = null;
         private static GoalCheckVisibilityService _goalCheckVisibilityService = null;
+        private static IIdMapperService _idMapperService = null;
+        private static IUnlocksService _unlocksSource = null;
+        private static IUnlocksService _debugUnlocksSource = null;
+        private static IUnlocksSource _comboUnlocksSource = null;
+        private static ILocationsService _locationsService = null;
+        private static IReflectionService _reflectionService = null;
+        private static GoalCheckService _goalCheckService = null;
+        private static IMasterDataService _masterDataService = null;
 
         public static void Init(MelonMod melonMod)
         {
@@ -54,47 +59,28 @@ namespace PMW2RPArchipelagoClientMod.services
             }
         }
 
-        public static IUnlocksSourceMutable DebugUnlocksService
-        {
-            get
-            {
-                if (_debugUnlockService == null)
-                {
-                    _debugUnlockService = new DebugUnlockService(ModInstance);
-                }
-                return _debugUnlockService;
-            }
-        }
-
-        public static IUnlocksSourceMutable ReleaseUnlocksService
-        {
-            get
-            {
-                if (_releaseUnlocksService == null)
-                {
-                    _releaseUnlocksService = new UnlocksService(ModInstance, APConnectionService, CheckIdMapperService);
-                }
-                return _releaseUnlocksService;
-            }
-        }
-
-        public static IUnlocksService ComboUnlocksService
-        {
-            get
-            {
-                if (_comboUnlocksService == null)
-                {
-                    _comboUnlocksService = new DebuggableUnlocksService(ReleaseUnlocksService, DebugUnlocksService);
-                }
-                return _comboUnlocksService;
-            }
-        }
-
         public static IUnlocksService UnlocksService
         {
             get
             {
-                return ComboUnlocksService;
+                if (_unlocksSource == null)
+                {
+                    _unlocksSource = new UnlocksSource(ModInstance, APConnectionService, IdMapperService);
+                }
+                return _unlocksSource;
+            }
+        }
+        
+
+        public static IUnlocksService DebugUnlocksService
+        {
+            get
+            {
+                if (_debugUnlocksSource == null)
+                {
+                    _debugUnlocksSource = new DebugUnlocksSource();
+                }
+                return _debugUnlocksSource;
             }
         }
 
@@ -102,7 +88,11 @@ namespace PMW2RPArchipelagoClientMod.services
         {
             get
             {
-                return UnlocksService;
+                if (_comboUnlocksSource == null)
+                {
+                    _comboUnlocksSource = new ComboItemSource(UnlocksService, DebugUnlocksService);
+                }
+                return _comboUnlocksSource;
             }
         }
 
@@ -112,7 +102,7 @@ namespace PMW2RPArchipelagoClientMod.services
             {
                 if (_playerPacmanStateService == null)
                 {
-                    _playerPacmanStateService = new PlayerPacmanStateService(ModInstance, Unlocks, ActiveSceneService);
+                    _playerPacmanStateService = new PlayerPacmanStateService(Unlocks, ActiveSceneService);
                 }
                 return _playerPacmanStateService;
             }
@@ -124,14 +114,14 @@ namespace PMW2RPArchipelagoClientMod.services
             {
                 if (_levelUnlockSyncService == null)
                 {
-                    _levelUnlockSyncService = new LevelUnlockSyncService(ModInstance,
-                        Unlocks,
+                    _levelUnlockSyncService = new LevelUnlockSyncService(Unlocks,
                         Locations,
                         GameSaveDataService,
                         APConnectionService,
                         StageSelectCinematicService,
                         ActiveSceneService,
-                        PlayerPacmanStateService);
+                        PlayerPacmanStateService,
+                        MasterDataService);
                 }
                 return _levelUnlockSyncService;
             }
@@ -143,7 +133,7 @@ namespace PMW2RPArchipelagoClientMod.services
             {
                 if (_activeSceneService == null)
                 {
-                    _activeSceneService = new ActiveSceneService(ModInstance);
+                    _activeSceneService = new ActiveSceneService();
                 }
                 return _activeSceneService;
             }
@@ -185,25 +175,13 @@ namespace PMW2RPArchipelagoClientMod.services
             }
         }
 
-        public static ICheckIdMapperService CheckIdMapperService
-        {
-            get
-            {
-                if (_checkIdMapperService == null)
-                {
-                    _checkIdMapperService = new CheckIdMapperService();
-                }
-                return _checkIdMapperService;
-            }
-        }
-
         public static ILocationsService LocationsService
         {
             get
             {
                 if (_locationsService == null)
                 {
-                    _locationsService = new LocationsService(ModInstance, APConnectionService, CheckIdMapperService);
+                    _locationsService = new LocationsService(ModInstance, APConnectionService, IdMapperService);
                 }
                 return _locationsService;
             }
@@ -229,7 +207,7 @@ namespace PMW2RPArchipelagoClientMod.services
             {
                 if (_stageSelectCinematicService == null)
                 {
-                    _stageSelectCinematicService = new StageSelectCinematicService(ModInstance);
+                    _stageSelectCinematicService = new StageSelectCinematicService(GameSaveDataService, ActiveSceneService);
                 }
                 return _stageSelectCinematicService;
             }
@@ -268,6 +246,54 @@ namespace PMW2RPArchipelagoClientMod.services
                     _goalCheckVisibilityService = new GoalCheckVisibilityService(ModInstance, Unlocks, APConnectionService);
                 }
                 return _goalCheckVisibilityService;
+            }
+        }
+
+        public static IIdMapperService IdMapperService
+        {
+            get
+            {
+                if (_idMapperService == null)
+                {
+                    _idMapperService = new IdMapperService(ModInstance, APConnectionService, ReflectionService);
+                }
+                return _idMapperService;
+            }
+        }
+
+        public static IReflectionService ReflectionService
+        {
+            get
+            {
+                if (_reflectionService == null)
+                {
+                    _reflectionService = new ReflectionService();
+                }
+                return _reflectionService;
+            }
+        }
+
+        public static GoalCheckService GoalCheckService
+        {
+            get
+            {
+                if ( _goalCheckService == null)
+                {
+                    _goalCheckService = new GoalCheckService(APConnectionService, LocationsService);
+                }
+                return _goalCheckService;
+            }
+        }
+
+        public static IMasterDataService MasterDataService
+        {
+            get
+            {
+                if (_masterDataService == null)
+                {
+                    _masterDataService = new MasterDataService();
+                }
+                return _masterDataService;
             }
         }
     }
