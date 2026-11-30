@@ -15,13 +15,7 @@ using PMW2RPArchipelagoClientMod.services.items.location.locations.@base;
 using PMW2RPArchipelagoClientMod.Tests.util;
 using PMW2RPArchipelagoClientMod.Tests.util.game.compat.model;
 using PMW2RPArchipelagoClientMod.util;
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PMW2RPArchipelagoClientMod.Tests.test.services.game
 {
@@ -805,6 +799,10 @@ namespace PMW2RPArchipelagoClientMod.Tests.test.services.game
          * REMOTE CLEARS
          * */
 
+        /**
+         * REMOTE STAGE CLEARS
+         * */
+
         [Theory]
         [ClassData(typeof(StageShotgunData))]
         public void RemoteStageClearClearsLocallyUnlockedStage(bool expectUnlock, EWorldStage remotelyClearedStage, EWorldStage localStage)
@@ -832,7 +830,8 @@ namespace PMW2RPArchipelagoClientMod.Tests.test.services.game
             _setup();
             _mockGameSaveDataService.Setup(x => x.GetStageFlag(It.Is<EWorldStage>(s => s == localStageToClear)))
                 .Returns(initialLocalFlag);
-            MockUtil.SetupLocationClearedMock(_mockLocationsSource, remotelyClearedStage);
+            var location = StageClearLocation.STAGE_CLEAR_LOCATIONS[remotelyClearedStage];
+            MockUtil.SetupLocationClearedMock(_mockLocationsSource, location);
             MockUtil.SetupUnlockedMock(_mockUnlocksSource, Enum.GetValues<GoldenFruitKind>()
                 .Where(fruit => fruit < GoldenFruitKind.MAX)
                 .Select(fruit => GoldenFruitItem.GOLDEN_FRUIT_ITEMS[fruit].Id), goldenFruitsUnlocked);
@@ -849,6 +848,75 @@ namespace PMW2RPArchipelagoClientMod.Tests.test.services.game
             {
                 Assert.False(_testStageUnlockStore.ClearedStages.Contains(localStageToClear));
             }
+        }
+
+        /**
+         * REMOTE GALAXIAN COLLECTS
+         * */
+
+        [Theory]
+        [ClassData(typeof(MazeData))]
+        public void RemoteMazeCollectClearsMazeUnlockLocally(bool expectUnlock, int remotelyClearedMaze, int localMazeToClear)
+        {
+            _setup();
+            _mockGameSaveDataService.Setup(x => x.CheckMazeUnlock(It.Is<int>(maze => maze == localMazeToClear)))
+                .Returns(false);
+            var location = GalaxianCollectedLocation.GALAXIAN_LOCATIONS[remotelyClearedMaze];
+            MockUtil.SetupLocationClearedMock(_mockLocationsSource, location);
+
+            _levelUnlockSyncService.OnLateUpdate();
+
+            _mockGameSaveDataService.Verify(x => x.UnlockMaze(It.Is<int>(maze => maze == localMazeToClear)), expectUnlock ? Times.Once : Times.Never);
+        }
+
+        /**
+         * REMOTE MISSION CLEARS
+         * */
+
+        [Theory]
+        [ClassData(typeof(MissionData))]
+        public void RemoteMissionClearClearsMissionLocally(bool expectUnlock, EMissionKind remotelyClearedMission, EMissionKind localMissionToClear)
+        {
+            _setup();
+            _mockGameSaveDataService.Setup(x => x.GetMissionFlag(It.Is<EMissionKind>(mission => mission == localMissionToClear)))
+                .Returns(EMissionFlag.None);
+            var location = MissionClearLocation.MISSION_LOCATIONS[remotelyClearedMission];
+            MockUtil.SetupLocationClearedMock(_mockLocationsSource, location);
+
+            _levelUnlockSyncService.OnLateUpdate();
+
+            _mockGameSaveDataService.Verify(x => x.SetMissionFlag(
+                It.Is<EMissionKind>(mission => mission == localMissionToClear), It.Is<EMissionFlag>(flag => flag == EMissionFlag.Achieved)),
+                expectUnlock ? Times.Once : Times.Never);
+        }
+
+        /**
+         * REMOTE GOLD MEDAL CLEARS
+         * */
+
+        [Theory]
+        [ClassData(typeof(GoldMedalShotgunStageData))]
+        public void RemoteGoldMedalClearClearsGoldMedalLocally(bool expectUnlock, EWorldStage remotelyClearedGoldMedal, EWorldStage localGoldMedalToClear)
+        {
+            _tryRemoteClearGoldMedalLocally(expectUnlock, remotelyClearedGoldMedal, localGoldMedalToClear, true);
+            _tryRemoteClearGoldMedalLocally(false, remotelyClearedGoldMedal, localGoldMedalToClear, false);
+        }
+
+        private void _tryRemoteClearGoldMedalLocally(bool expectUnlock, EWorldStage remotelyClearedGoldMedal, EWorldStage localGoldMedalToClear, bool stageClearedLocally)
+        {
+            _setup();
+            _mockGameSaveDataService.Setup(x => x.GetStageTime(It.Is<EWorldStage>(s => s == localGoldMedalToClear)))
+                .Returns(MockStageInfo_C.BRONZE_TIME);
+            _mockGameSaveDataService.Setup(x => x.GetStageFlag(It.Is<EWorldStage>(s => s == localGoldMedalToClear)))
+                .Returns(stageClearedLocally ? EStageFlag.Clear : EStageFlag.Unlock);
+            var location = GoldMedalClearLocation.GOLD_MEDAL_LOCATIONS[remotelyClearedGoldMedal];
+            MockUtil.SetupLocationClearedMock(_mockLocationsSource, location);
+
+            _levelUnlockSyncService.OnLateUpdate();
+
+            _mockGameSaveDataService.Verify(x => x.SetStageTime(
+                It.Is<EWorldStage>(s => s == localGoldMedalToClear), It.Is<double>(d => d == (MockStageInfo_C.GOLD_TIME - 1) / 100.0)),
+                expectUnlock ? Times.Once : Times.Never);
         }
     }
 }

@@ -1,9 +1,6 @@
-﻿using Il2Cpp;
-using Il2CppCoffee.UIExtensions;
-using MelonLoader;
+﻿using MelonLoader;
 using PMW2RPArchipelagoClientMod.models.data;
 using PMW2RPArchipelagoClientMod.services.client;
-using PMW2RPArchipelagoClientMod.services.items.location.locations;
 using PMW2RPArchipelagoClientMod.services.items.location.locations.@base;
 using PMW2RPArchipelagoClientMod.services.unlocks.registry;
 

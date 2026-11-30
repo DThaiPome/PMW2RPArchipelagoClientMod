@@ -4,9 +4,7 @@ using PMW2RPArchipelagoClientMod.models.data;
 using PMW2RPArchipelagoClientMod.services.client;
 using PMW2RPArchipelagoClientMod.services.game;
 using PMW2RPArchipelagoClientMod.services.items.location;
-using PMW2RPArchipelagoClientMod.services.items.location.locations.@base;
 using PMW2RPArchipelagoClientMod.Tests.util;
-using PMW2RPArchipelagoClientMod.util;
 
 namespace PMW2RPArchipelagoClientMod.Tests.test.services.game
 {

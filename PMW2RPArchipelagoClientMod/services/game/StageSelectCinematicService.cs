@@ -1,5 +1,4 @@
 ﻿using Il2Cpp;
-using MelonLoader;
 
 namespace PMW2RPArchipelagoClientMod.services.game
 {

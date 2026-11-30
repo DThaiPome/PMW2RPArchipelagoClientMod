@@ -1,5 +1,4 @@
-﻿using PMW2RPArchipelagoClientMod.services.items.item.consumables.@base;
-using PMW2RPArchipelagoClientMod.services.items.item.items.@base;
+﻿using PMW2RPArchipelagoClientMod.services.items.item.items.@base;
 using PMW2RPArchipelagoClientMod.services.items.location.locations.@base;
 using PMW2RPArchipelagoClientMod.services.unlocks.item.consumables.@base;
 

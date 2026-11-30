@@ -1,7 +1,6 @@
 ﻿using MelonLoader;
 using PMW2RPArchipelagoClientMod.services.client;
 using PMW2RPArchipelagoClientMod.services.items.item.consumables;
-using PMW2RPArchipelagoClientMod.services.items.item.consumables.@base;
 using PMW2RPArchipelagoClientMod.services.items.item.items;
 using PMW2RPArchipelagoClientMod.services.items.item.items.@base;
 using PMW2RPArchipelagoClientMod.services.items.location.locations;

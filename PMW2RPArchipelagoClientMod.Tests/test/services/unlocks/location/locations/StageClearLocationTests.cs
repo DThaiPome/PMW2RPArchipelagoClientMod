@@ -1,7 +1,6 @@
 ﻿using Il2Cpp;
 using PMW2RPArchipelagoClientMod.services.items.location.locations;
 using Moq;
-using PMW2RPArchipelagoClientMod.services.client;
 using PMW2RPArchipelagoClientMod.models.data;
 using PMW2RPArchipelagoClientMod.services.items.location;
 

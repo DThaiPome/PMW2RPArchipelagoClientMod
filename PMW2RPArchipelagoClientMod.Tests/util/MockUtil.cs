@@ -1,16 +1,10 @@
 ﻿using Il2Cpp;
 using Moq;
-using PMW2RPArchipelagoClientMod.services.game;
 using PMW2RPArchipelagoClientMod.services.items.item;
 using PMW2RPArchipelagoClientMod.services.items.item.items.@base;
 using PMW2RPArchipelagoClientMod.services.items.location;
 using PMW2RPArchipelagoClientMod.services.items.location.locations.@base;
 using PMW2RPArchipelagoClientMod.util;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PMW2RPArchipelagoClientMod.Tests.util
 {

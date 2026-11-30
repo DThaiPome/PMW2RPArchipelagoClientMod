@@ -1,11 +1,4 @@
 ﻿using Il2Cpp;
-using Il2CppSystem.Linq;
-using Il2CppSystem.Runtime.InteropServices;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PMW2RPArchipelagoClientMod.Tests.util
 {

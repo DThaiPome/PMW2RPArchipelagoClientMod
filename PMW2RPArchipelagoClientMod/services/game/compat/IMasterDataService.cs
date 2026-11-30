@@ -1,10 +1,4 @@
-﻿using Il2Cpp;
-using PMW2RPArchipelagoClientMod.services.game.compat.model;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using PMW2RPArchipelagoClientMod.services.game.compat.model;
 
 namespace PMW2RPArchipelagoClientMod.services.game.compat
 {
