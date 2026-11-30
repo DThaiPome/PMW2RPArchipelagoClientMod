@@ -1,7 +1,9 @@
 ﻿using Il2Cpp;
+using Il2CppCoffee.UIExtensions;
 using MelonLoader;
 using PMW2RPArchipelagoClientMod.models.data;
 using PMW2RPArchipelagoClientMod.services.client;
+using PMW2RPArchipelagoClientMod.services.items.location.locations;
 using PMW2RPArchipelagoClientMod.services.items.location.locations.@base;
 using PMW2RPArchipelagoClientMod.services.unlocks.registry;
 
@@ -15,6 +17,8 @@ namespace PMW2RPArchipelagoClientMod.services.items.location
 
         private HashSet<long> _clearedLocations = new HashSet<long>();
         private HashSet<long> _sentLocations = new HashSet<long>();
+
+        public GoalBossOption? GoalBoss => _apConnectionService?.GoalBoss;
 
         public LocationsService(MelonMod melonMod,
             IAPConnectionService apConnectionService,
@@ -88,11 +92,6 @@ namespace PMW2RPArchipelagoClientMod.services.items.location
                 if (!_sendLocationClearedIfNeeded(locationId))
                 {
                     continue;
-                }
-                if (locationId.Equals(EWorldStage.Stage6_4) && _apConnectionService.GoalBoss == GoalBossOption.Spooky
-                    || locationId.Equals(EWorldStage.Stage6_5) && _apConnectionService.GoalBoss == GoalBossOption.TocMan)
-                {
-                    _apConnectionService.Goal();
                 }
             }
         }

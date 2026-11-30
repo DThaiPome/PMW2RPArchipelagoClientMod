@@ -1,9 +1,11 @@
 ﻿using MelonLoader;
 using PMW2RPArchipelagoClientMod.services.client;
 using PMW2RPArchipelagoClientMod.services.game;
+using PMW2RPArchipelagoClientMod.services.game.compat;
 using PMW2RPArchipelagoClientMod.services.items.item;
 using PMW2RPArchipelagoClientMod.services.items.location;
 using PMW2RPArchipelagoClientMod.services.traps;
+using PMW2RPArchipelagoClientMod.services.unlocks.item;
 using PMW2RPArchipelagoClientMod.services.unlocks.registry;
 using PMW2RPArchipelagoClientMod.services.util;
 
@@ -29,6 +31,8 @@ namespace PMW2RPArchipelagoClientMod.services
         private static IUnlocksSource _comboUnlocksSource = null;
         private static ILocationsService _locationsService = null;
         private static IReflectionService _reflectionService = null;
+        private static GoalCheckService _goalCheckService = null;
+        private static IMasterDataService _masterDataService = null;
 
         public static void Init(MelonMod melonMod)
         {
@@ -98,7 +102,7 @@ namespace PMW2RPArchipelagoClientMod.services
             {
                 if (_playerPacmanStateService == null)
                 {
-                    _playerPacmanStateService = new PlayerPacmanStateService(ModInstance, Unlocks, ActiveSceneService);
+                    _playerPacmanStateService = new PlayerPacmanStateService(Unlocks, ActiveSceneService);
                 }
                 return _playerPacmanStateService;
             }
@@ -110,14 +114,14 @@ namespace PMW2RPArchipelagoClientMod.services
             {
                 if (_levelUnlockSyncService == null)
                 {
-                    _levelUnlockSyncService = new LevelUnlockSyncService(ModInstance,
-                        Unlocks,
+                    _levelUnlockSyncService = new LevelUnlockSyncService(Unlocks,
                         Locations,
                         GameSaveDataService,
                         APConnectionService,
                         StageSelectCinematicService,
                         ActiveSceneService,
-                        PlayerPacmanStateService);
+                        PlayerPacmanStateService,
+                        MasterDataService);
                 }
                 return _levelUnlockSyncService;
             }
@@ -129,7 +133,7 @@ namespace PMW2RPArchipelagoClientMod.services
             {
                 if (_activeSceneService == null)
                 {
-                    _activeSceneService = new ActiveSceneService(ModInstance);
+                    _activeSceneService = new ActiveSceneService();
                 }
                 return _activeSceneService;
             }
@@ -203,7 +207,7 @@ namespace PMW2RPArchipelagoClientMod.services
             {
                 if (_stageSelectCinematicService == null)
                 {
-                    _stageSelectCinematicService = new StageSelectCinematicService(ModInstance);
+                    _stageSelectCinematicService = new StageSelectCinematicService(GameSaveDataService, ActiveSceneService);
                 }
                 return _stageSelectCinematicService;
             }
@@ -261,11 +265,35 @@ namespace PMW2RPArchipelagoClientMod.services
         {
             get
             {
-                if (ReflectionService == null)
+                if (_reflectionService == null)
                 {
                     _reflectionService = new ReflectionService();
                 }
                 return _reflectionService;
+            }
+        }
+
+        public static GoalCheckService GoalCheckService
+        {
+            get
+            {
+                if ( _goalCheckService == null)
+                {
+                    _goalCheckService = new GoalCheckService(APConnectionService, LocationsService);
+                }
+                return _goalCheckService;
+            }
+        }
+
+        public static IMasterDataService MasterDataService
+        {
+            get
+            {
+                if (_masterDataService == null)
+                {
+                    _masterDataService = new MasterDataService();
+                }
+                return _masterDataService;
             }
         }
     }

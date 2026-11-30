@@ -8,34 +8,34 @@ using PMW2RPArchipelagoClientMod.services.items.item.items;
 using PMW2RPArchipelagoClientMod.services.items.location.locations;
 using PMW2RPArchipelagoClientMod.services.items.item;
 using PMW2RPArchipelagoClientMod.services.items.location;
+using PMW2RPArchipelagoClientMod.services.game.compat;
 
 namespace PMW2RPArchipelagoClientMod.services.game
 {
     public class LevelUnlockSyncService
     {
-        private MelonMod _melonMod;
         private IUnlocksSource _unlocks;
         private ILocationsSource _locations;
         private IGameSaveDataService _gameSaveDataService;
         private IAPConnectionService _apConnectionService;
-        private StageSelectCinematicService _stageSelectCinematicService;
-        private ActiveSceneService _activeSceneService;
-        private PlayerPacmanStateService _playerPacmanStateService;
+        private IStageSelectCinematicService _stageSelectCinematicService;
+        private IActiveSceneService _activeSceneService;
+        private IPlayerPacmanStateService _playerPacmanStateService;
+        private IMasterDataService _masterDataService;
 
         private int _pendingPacDots;
         private int _pendingLives;
         private int _pendingPoints;
 
-        public LevelUnlockSyncService(MelonMod melonMod,
-            IUnlocksSource unlocks,
+        public LevelUnlockSyncService(IUnlocksSource unlocks,
             ILocationsSource locations,
             IGameSaveDataService gameSaveDataService,
             IAPConnectionService apConnectionService,
-            StageSelectCinematicService stageSelectCinematicService,
-            ActiveSceneService activeSceneService,
-            PlayerPacmanStateService playerPacmanStateService)
+            IStageSelectCinematicService stageSelectCinematicService,
+            IActiveSceneService activeSceneService,
+            IPlayerPacmanStateService playerPacmanStateService,
+            IMasterDataService masterDataService)
         {
-            _melonMod = melonMod;
             _unlocks = unlocks;
             _locations = locations;
             _gameSaveDataService = gameSaveDataService;
@@ -43,6 +43,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
             _stageSelectCinematicService = stageSelectCinematicService;
             _activeSceneService = activeSceneService;
             _playerPacmanStateService = playerPacmanStateService;
+            _masterDataService = masterDataService;
 
             _unlocks.ConsumablesDelegates.OnGivePacDots += _onReceivePacDots;
             _unlocks.ConsumablesDelegates.OnGiveLives += _onReceiveLives;
@@ -57,11 +58,11 @@ namespace PMW2RPArchipelagoClientMod.services.game
             }
             _syncLevelUnlocks();
             _syncAreaUnlocks();
-            _syncPastUnlocked();
-            _syncStagesCleared();
             _syncMissionsCleared();
             _syncMazesUnlocked();
             _syncWorldKeyLevelUnlocks();
+            _syncPastUnlocked();
+            _syncStagesCleared();
             _syncGoldMedalsCleared();
             _syncSkinUnlocks();
             _flushFillerUnlocks();
@@ -72,20 +73,19 @@ namespace PMW2RPArchipelagoClientMod.services.game
             for (EWorldStage stage = EWorldStage.Stage1_1; stage < EWorldStage.StageSonic_1; stage++)
             {
                 bool unlocked = StageItem.IsStageReceived(_unlocks, stage);
-                EStageFlag stageFlag = _gameSaveDataService.GetStageFlag(stage);
-                if (unlocked && stageFlag == EStageFlag.Locked)
+                if (unlocked && !_stageSelectCinematicService.IsStageUnlockHandled(stage))
                 {
                     if (stage == EWorldStage.Stage6_5)
                     {
                         if (PastKeyItem.AreAllKeysUnlocked(_unlocks)
                             && _gameSaveDataService.GetStageFlag(EWorldStage.Stage6_4) == EStageFlag.Clear)
                         {
-                            _unlockStage(stage);
+                            _stageSelectCinematicService.ProcessStageUnlock(stage);
                         }
                     }
                     else
                     {
-                        _unlockStage(stage);
+                        _stageSelectCinematicService.ProcessStageUnlock(stage);
                     }
                 }
             }
@@ -117,7 +117,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 return;
             }
 
-            if (stages.AsEnumerable().Any(stage => _gameSaveDataService.GetStageFlag(stage) != EStageFlag.Locked))
+            if (stages.AsEnumerable().Any(stage => _unlocks.IsUnlocked(StageItem.STAGE_ITEMS[stage])))
             {
                 _gameSaveDataService.SetUnlockStageSelect(area, true);
             }
@@ -141,7 +141,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
 
         private void _syncPastUnlocked()
         {
-            if (!_gameSaveDataService.IsEnterPast() && _pastStages.Any(stage => _gameSaveDataService.GetStageFlag(stage) != EStageFlag.Locked))
+            if (!_gameSaveDataService.IsEnterPast() && _pastStages.Any(stage => _stageSelectCinematicService.IsStageUnlockHandled(stage)))
             {
                 _gameSaveDataService.SetEnterPast(true);
             }
@@ -160,6 +160,10 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 }
                 else if (flag != EStageFlag.Locked && flag != EStageFlag.Clear && stageClearRemotely)
                 {
+                    if (stage == EWorldStage.Stage6_4 && !GoldenFruitItem.AreAllGoldenFruitsUnlocked(_unlocks))
+                    {
+                        continue;
+                    }
                     _gameSaveDataService.SetStageFlag(stage, EStageFlag.Clear);
                 }
             }
@@ -167,7 +171,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
         
         private void _syncMissionsCleared()
         {
-            for (EMissionKind kind = EMissionKind.Mission1; kind < EMissionKind.Mission99; kind++)
+            for (EMissionKind kind = EMissionKind.Mission1; kind < MissionClearLocation.MISSION_CAP; kind++)
             {
                 EMissionFlag flag = _gameSaveDataService.GetMissionFlag(kind);
                 bool missionClearRemotely = MissionClearLocation.IsMissionClear(_locations, kind);
@@ -185,7 +189,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
 
         private void _syncMazesUnlocked()
         {
-            for (int mazeId = 0; mazeId < 15; mazeId++)
+            for (int mazeId = 0; mazeId < GalaxianCollectedLocation.GALAXIAN_CAP; mazeId++)
             {
                 bool unlocked = _gameSaveDataService.CheckMazeUnlock(mazeId);
                 bool unlockedRemotely = GalaxianCollectedLocation.IsGalaxianCollected(_locations, mazeId);
@@ -211,12 +215,9 @@ namespace PMW2RPArchipelagoClientMod.services.game
             foreach (var goldenFruitItem in GoldenFruitItem.GetReceivedGoldenFruits(_unlocks))
             {
                 var stageId = _goldenFruitToLevelUnlock(goldenFruitItem);
-                if (_gameSaveDataService.GetStageFlag(stageId) == EStageFlag.Locked)
-                {
-                    _unlockStage(stageId);
-                }
+                _stageSelectCinematicService.ProcessStageUnlock(stageId);
             }
-            if (GoldenFruitItem.AreAllGoldenFruitsUnlocked(_unlocks) && _gameSaveDataService.GetStageFlag(EWorldStage.Stage6_4) == EStageFlag.Locked)
+            if (GoldenFruitItem.AreAllGoldenFruitsUnlocked(_unlocks))
             {
                 _gameSaveDataService.SetStageFlag(EWorldStage.Stage6_4, EStageFlag.Unlock);
             }
@@ -224,16 +225,12 @@ namespace PMW2RPArchipelagoClientMod.services.game
             foreach (var pastKeyItem in PastKeyItem.GetPastKeysReceived(_unlocks))
             {
                 var stageId = _keyToLevelUnlock(pastKeyItem);
-                if (_gameSaveDataService.GetStageFlag(stageId) == EStageFlag.Locked)
-                {
-                    _unlockStage(stageId);
-                }
+                _stageSelectCinematicService.ProcessStageUnlock(stageId);
             }
             if (PastKeyItem.AreAllKeysUnlocked(_unlocks)
-                && _gameSaveDataService.GetStageFlag(EWorldStage.Stage6_5) == EStageFlag.Locked
                 && _gameSaveDataService.GetStageFlag(EWorldStage.Stage6_4) == EStageFlag.Clear)
             {
-                _unlockStage(EWorldStage.Stage6_5);
+                _stageSelectCinematicService.ProcessStageUnlock(EWorldStage.Stage6_5);
             }
         }
 
@@ -263,34 +260,16 @@ namespace PMW2RPArchipelagoClientMod.services.game
             };
         }
 
-        private void _unlockStage(EWorldStage stage)
-        {
-            if (stage == EWorldStage.Stage6_4)
-            {
-                _gameSaveDataService.SetStageFlag(stage, EStageFlag.Unlock);
-                return;
-            }
-
-            if (_stageSelectCinematicService.IsStageQueued(stage))
-            {
-                return;
-            }
-            if (_activeSceneService.OnStageSelect || !_stageSelectCinematicService.EnqueueUnlock(stage))
-            {
-                _gameSaveDataService.SetStageFlag(stage, EStageFlag.Unlock);
-            }
-        }
-
         private void _syncGoldMedalsCleared()
         {
-            foreach (var stageInfo in MasterData.StageList.m_stageList)
+            foreach (var stageInfo in _masterDataService.StageList)
             {
                 EWorldStage stageId = (EWorldStage)stageInfo.stageId;
                 if (stageId == EWorldStage.PacVillage || stageId == EWorldStage.Stage5_3 || stageId >= EWorldStage.StageSonic_1)
                 {
                     continue;
                 }
-                double time = PACWSaveData.GetStageTime((int)stageId);
+                double time = _gameSaveDataService.GetStageTime(stageId);
                 EEstimateTime medal = time == 0 ? EEstimateTime.None : stageInfo.GetMedalKind(time + 0.01);
                 bool goldMedalClearedRemotely = GoldMedalClearLocation.IsGoldMedalClear(_locations, stageId);
                 if (medal == EEstimateTime.Gold && !goldMedalClearedRemotely)
@@ -299,7 +278,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 }
                 else if (_gameSaveDataService.GetStageFlag(stageId) == EStageFlag.Clear && medal != EEstimateTime.Gold && goldMedalClearedRemotely)
                 {
-                    PACWSaveData.SetStageTime((int)stageId, (stageInfo.estimateTimeG - 1) / 100.0);
+                    _gameSaveDataService.SetStageTime(stageId, (stageInfo.estimateTimeG - 1) / 100.0);
                 }
             }
         }

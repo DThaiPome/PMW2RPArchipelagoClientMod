@@ -6,9 +6,8 @@ using PMW2RPArchipelagoClientMod.services.items.item.items;
 
 namespace PMW2RPArchipelagoClientMod.services.game
 {
-    public class PlayerPacmanStateService
+    public class PlayerPacmanStateService : IPlayerPacmanStateService
     {
-        private MelonMod _melonMod;
         private IUnlocksSource _unlocksSource;
         private ActiveSceneService _activeSceneService;
 
@@ -25,20 +24,13 @@ namespace PMW2RPArchipelagoClientMod.services.game
         private bool _isInMoveState;
         private bool _isUIVisible;
 
-        public PlayerPacmanStateService(MelonMod melonMod,
-            IUnlocksSource unlocksSource,
+        public PlayerPacmanStateService(IUnlocksSource unlocksSource,
             ActiveSceneService activeSceneService)
         {
-            _melonMod = melonMod;
             _unlocksSource = unlocksSource;
+            _activeSceneService = activeSceneService;
 
             _skipEndJump = false;
-            _activeSceneService = activeSceneService;
-        }
-
-        public void OnLateUpdate()
-        {
-
         }
 
         public void PushSkipEndJump()

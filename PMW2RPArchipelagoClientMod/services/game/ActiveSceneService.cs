@@ -3,9 +3,8 @@ using MelonLoader;
 
 namespace PMW2RPArchipelagoClientMod.services.game
 {
-    public class ActiveSceneService
+    public class ActiveSceneService : IActiveSceneService
     {
-        private MelonMod _melonMod;
 
         private static List<EScene> _outOfGameScenes = new List<EScene>()
         {
@@ -22,9 +21,8 @@ namespace PMW2RPArchipelagoClientMod.services.game
             EScene.Dummy
         };
 
-        public ActiveSceneService(MelonMod melonMod)
+        public ActiveSceneService()
         {
-            _melonMod = melonMod;
         }
 
         public bool InLoadedSave
@@ -64,11 +62,6 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 }
                 return sceneManagerInstance.m_eCurrentScene >= EScene.Stage1_1 && sceneManagerInstance.m_eCurrentScene <= EScene.StageSonic_3;
             }
-        }
-
-        public void OnLateUpdate()
-        {
-
         }
     }
 }

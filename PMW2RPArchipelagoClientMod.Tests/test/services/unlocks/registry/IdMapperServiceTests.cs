@@ -8,7 +8,7 @@ using PMW2RPArchipelagoClientMod.services.items.location.locations.@base;
 using PMW2RPArchipelagoClientMod.services.unlocks.registry;
 using PMW2RPArchipelagoClientMod.services.util;
 
-namespace PMW2RPArchipelagoClientMod.Tests.services.unlocks.registry
+namespace PMW2RPArchipelagoClientMod.Tests.test.services.unlocks.registry
 {
     public class IdMapperServiceTests
     {
@@ -211,6 +211,36 @@ namespace PMW2RPArchipelagoClientMod.Tests.services.unlocks.registry
         [MapFromIdRange(
             inclusiveMin: 0,
             exclusiveMax: 10)]
+        private class Valid_PriorityConstructorr : IUnlockableItem
+        {
+            private long _id;
+
+            public Valid_PriorityConstructorr(long l)
+            {
+                _id = l;
+            }
+
+            public Valid_PriorityConstructorr(IAPConnectionService connectionService)
+            {
+                _id = 99;
+            }
+
+            public Valid_PriorityConstructorr()
+            {
+                _id = 100;
+            }
+
+            public long Id => _id;
+
+            public void Unlock(IItemsDispatcher dispatcher)
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        [MapFromIdRange(
+            inclusiveMin: 0,
+            exclusiveMax: 10)]
         private class Valid_DefaultConstructorLoc : IUnlockableLocation
         {
             public Valid_DefaultConstructorLoc()
@@ -289,6 +319,7 @@ namespace PMW2RPArchipelagoClientMod.Tests.services.unlocks.registry
         [InlineData(typeof(Valid_ServiceConstructor), 5, 60, typeof(IUnlockableItem))]
         [InlineData(typeof(Valid_LongConstructor), 5, 5, typeof(IUnlockableItem))]
         [InlineData(typeof(Valid_LargerConstructor), 5, 5, typeof(IUnlockableItem))]
+        [InlineData(typeof(Valid_PriorityConstructorr), 5, 5, typeof(IUnlockableItem))]
         [InlineData(typeof(Valid_DefaultConstructorLoc), 5, 60, typeof(IUnlockableLocation))]
         [InlineData(typeof(Valid_ServiceConstructorLoc), 5, 60, typeof(IUnlockableLocation))]
         [InlineData(typeof(Valid_LongConstructorLoc), 5, 5, typeof(IUnlockableLocation))]

@@ -134,5 +134,16 @@ namespace PMW2RPArchipelagoClientMod.services.game
             PACWSaveData.SetStockNum(stock);
         }
 
+        public double GetStageTime(EWorldStage stage)
+        {
+            _assertOpAllowed();
+            return PACWSaveData.GetStageTime((int)stage);
+        }
+
+        public void SetStageTime(EWorldStage stage, double time)
+        {
+            _assertOpAllowed();
+            PACWSaveData.SetStageTime((int)stage, time);
+        }
     }
 }

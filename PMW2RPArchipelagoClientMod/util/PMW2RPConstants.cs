@@ -8,5 +8,10 @@ namespace PMW2RPArchipelagoClientMod.util
 
         /// Only supporting non-DLC stages
         public const EWorldStage STAGE_CAP = EWorldStage.StageSonic_1;
+
+        public static long StageToRemoteId(EWorldStage stage)
+        {
+            return (long)stage + 1;
+        }
     }
 }

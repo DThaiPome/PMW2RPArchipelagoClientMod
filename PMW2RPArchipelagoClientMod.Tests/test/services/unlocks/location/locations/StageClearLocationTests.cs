@@ -5,7 +5,7 @@ using PMW2RPArchipelagoClientMod.services.client;
 using PMW2RPArchipelagoClientMod.models.data;
 using PMW2RPArchipelagoClientMod.services.items.location;
 
-namespace PMW2RPArchipelagoClientMod.Tests.services.unlocks.location.locations
+namespace PMW2RPArchipelagoClientMod.Tests.test.services.unlocks.location.locations
 {
     public class StageClearLocationTests
     {
@@ -16,22 +16,14 @@ namespace PMW2RPArchipelagoClientMod.Tests.services.unlocks.location.locations
         [InlineData(GoalBossOption.TocMan, EWorldStage.Stage6_5, false)]
         public void OnlyClearGoalStageWhenGoalMatches(GoalBossOption goalBossOption, EWorldStage stage, bool shouldClear)
         {
-            var apConnectionMock = new Mock<IAPConnectionService>();
-            apConnectionMock.Setup(x => x.GoalBoss).Returns(goalBossOption);
-
-            StageClearLocation location = new StageClearLocation(stage, apConnectionMock.Object);
+            StageClearLocation location = new StageClearLocation(stage);
 
             var locationDispatchMock = new Mock<ILocationsDispatcher>();
+            locationDispatchMock.Setup(x => x.GoalBoss).Returns(goalBossOption);
             location.Clear(locationDispatchMock.Object);
 
-            if (shouldClear)
-            {
-                locationDispatchMock.Verify(x => x.ClearLocation(It.Is<StageClearLocation>(location => location.Location == stage)));
-            }
-            else
-            {
-                locationDispatchMock.VerifyNoOtherCalls();
-            }
+            locationDispatchMock.Verify(x => x.ClearLocation(It.Is<StageClearLocation>(location => location.Location == stage)),
+                shouldClear ? Times.Once : Times.Never);
         }
     }
 }

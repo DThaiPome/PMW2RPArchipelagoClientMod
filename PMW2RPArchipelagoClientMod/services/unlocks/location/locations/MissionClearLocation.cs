@@ -6,15 +6,17 @@ namespace PMW2RPArchipelagoClientMod.services.items.location.locations
 {
     [MapFromIdRange(
         inclusiveMin: WorldConstants.MISSION_OFFSET,
-        exclusiveMax: WorldConstants.MISSION_OFFSET + (long)EMissionKind.Mission100)]
+        exclusiveMax: WorldConstants.MISSION_OFFSET + (long)MISSION_CAP)]
     public class MissionClearLocation : AUnlockableLocation
     {
+        public const EMissionKind MISSION_CAP = EMissionKind.Mission99;
+
         public static Dictionary<EMissionKind, MissionClearLocation> MISSION_LOCATIONS { get; private set; }
 
         static MissionClearLocation()
         {
             MISSION_LOCATIONS = new Dictionary<EMissionKind, MissionClearLocation>();
-            for (var mission = EMissionKind.Mission1; mission < EMissionKind.Mission100; mission++)
+            for (var mission = EMissionKind.Mission1; mission < MISSION_CAP; mission++)
             {
                 MISSION_LOCATIONS[mission] = new MissionClearLocation(mission);
             }
@@ -35,7 +37,7 @@ namespace PMW2RPArchipelagoClientMod.services.items.location.locations
         public MissionClearLocation(long id) : base(id)
         {
             _mission = (EMissionKind)(id - WorldConstants.MISSION_OFFSET);
-            if (_mission <= EMissionKind.None || _mission >= EMissionKind.Mission100)
+            if (_mission <= EMissionKind.None || _mission >= MISSION_CAP)
             {
                 ServiceFactory.ModInstance.LoggerInstance.Warning("Parsed unsupported mission ID: " + id);
             }

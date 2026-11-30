@@ -1,4 +1,6 @@
-﻿namespace PMW2RPArchipelagoClientMod.services.items.item.consumables.@base
+﻿using PMW2RPArchipelagoClientMod.services.unlocks.item.consumables.@base;
+
+namespace PMW2RPArchipelagoClientMod.services.items.item.consumables.@base
 {
     public abstract class AUnlockableConsumable : IUnlockableConsumable
     {

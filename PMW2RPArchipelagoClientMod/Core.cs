@@ -27,12 +27,12 @@ namespace PMW2RPArchipelagoClientMod
             ServiceFactory.UnlocksService.OnLateUpdate();
             ServiceFactory.LocationsService.OnLateUpdate();
             ServiceFactory.LevelUnlockSyncService.OnLateUpdate();
-            ServiceFactory.ActiveSceneService.OnLateUpdate();
             ServiceFactory.StageDataPatchService.OnLateUpdate();
             ServiceFactory.StageSelectCinematicService.OnLateUpdate();
             ServiceFactory.VoiceLineTrapService.OnLateUpdate();
             ServiceFactory.StageSelectUIService.OnLateUpdate();
             ServiceFactory.GoalCheckVisibilityService.OnLateUpdate();
+            ServiceFactory.GoalCheckService.OnLateUpdate();
 
             // Run this last so that services have a chance to subscribe to events
             ServiceFactory.APConnectionService.OnLateUpdate();

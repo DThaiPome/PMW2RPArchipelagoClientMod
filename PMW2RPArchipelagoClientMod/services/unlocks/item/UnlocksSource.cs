@@ -3,6 +3,7 @@ using MelonLoader;
 using PMW2RPArchipelagoClientMod.services.client;
 using PMW2RPArchipelagoClientMod.services.items.item.consumables.@base;
 using PMW2RPArchipelagoClientMod.services.items.item.items.@base;
+using PMW2RPArchipelagoClientMod.services.unlocks.item.consumables.@base;
 using PMW2RPArchipelagoClientMod.services.unlocks.registry;
 
 namespace PMW2RPArchipelagoClientMod.services.items.item
