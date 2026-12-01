@@ -218,7 +218,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
             }
             if (GoldenFruitItem.AreAllGoldenFruitsUnlocked(_unlocks))
             {
-                _gameSaveDataService.SetStageFlag(EWorldStage.Stage6_4, EStageFlag.Unlock);
+                _stageSelectCinematicService.ProcessStageUnlock(EWorldStage.Stage6_4);
             }
 
             foreach (var pastKeyItem in PastKeyItem.GetPastKeysReceived(_unlocks))

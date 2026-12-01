@@ -427,6 +427,19 @@ namespace PMW2RPArchipelagoClientMod.Tests.test.services.game
                 stage);
         }
 
+        [Fact]
+        public void AllGoldenFruitsUnlockSpookyWhenLevelRandoOff()
+        {
+            _setup();
+            MockUtil.SetupUnlockedMock(_mockUnlocksSource, _getGoldenFruitUnlockIds(), true);
+            _mockAPConnectionService.Setup(x => x.IsLevelRando).Returns(false);
+
+            Assert.False(_testStageUnlockStore.UnlockedStages.Contains(EWorldStage.Stage6_4));
+
+            _levelUnlockSyncService.OnLateUpdate();
+
+            Assert.True(_testStageUnlockStore.UnlockedStages.Contains(EWorldStage.Stage6_4));
+        }
 
         [Theory]
         [ClassData(typeof(PastKeyUnlocksData))]
@@ -435,6 +448,33 @@ namespace PMW2RPArchipelagoClientMod.Tests.test.services.game
             _testWorldKeyUnlocksScenarios(expectUnlock,
                 PastKeyItem.PAST_KEY_ITEMS[pastKey],
                 stage);
+        }
+
+        [Theory]
+        [InlineData(false, false, false)]
+        [InlineData(false, true, false)]
+        [InlineData(false, false, true)]
+        [InlineData(true, true, true)]
+        public void AllPastKeysAndSpookyClearUnlockTocManWhenLevelRandoOff(bool expectUnlock, bool keysUnlocked, bool spookyClear)
+        {
+            _setup();
+            MockUtil.SetupUnlockedMock(_mockUnlocksSource, _getPastKeyUnlockIds(), keysUnlocked);
+            _mockGameSaveDataService.Setup(x => x.GetStageFlag(It.Is<EWorldStage>(s => s == EWorldStage.Stage6_4)))
+                .Returns(spookyClear ? EStageFlag.Clear : EStageFlag.Unlock);
+            _mockAPConnectionService.Setup(x => x.IsLevelRando).Returns(false);
+
+            Assert.False(_testStageUnlockStore.UnlockedStages.Contains(EWorldStage.Stage6_5));
+
+            _levelUnlockSyncService.OnLateUpdate();
+
+            if (expectUnlock)
+            {
+                Assert.True(_testStageUnlockStore.UnlockedStages.Contains(EWorldStage.Stage6_5));
+            }
+            else
+            {
+                Assert.False(_testStageUnlockStore.UnlockedStages.Contains(EWorldStage.Stage6_5));
+            }
         }
 
         private void _testWorldKeyUnlocksScenarios(bool expectUnlock, IUnlockableItem item, EWorldStage stage)
@@ -832,9 +872,7 @@ namespace PMW2RPArchipelagoClientMod.Tests.test.services.game
                 .Returns(initialLocalFlag);
             var location = StageClearLocation.STAGE_CLEAR_LOCATIONS[remotelyClearedStage];
             MockUtil.SetupLocationClearedMock(_mockLocationsSource, location);
-            MockUtil.SetupUnlockedMock(_mockUnlocksSource, Enum.GetValues<GoldenFruitKind>()
-                .Where(fruit => fruit < GoldenFruitKind.MAX)
-                .Select(fruit => GoldenFruitItem.GOLDEN_FRUIT_ITEMS[fruit].Id), goldenFruitsUnlocked);
+            MockUtil.SetupUnlockedMock(_mockUnlocksSource, _getGoldenFruitUnlockIds(), goldenFruitsUnlocked);
 
             Assert.False(_testStageUnlockStore.ClearedStages.Contains(localStageToClear));
 
@@ -917,6 +955,20 @@ namespace PMW2RPArchipelagoClientMod.Tests.test.services.game
             _mockGameSaveDataService.Verify(x => x.SetStageTime(
                 It.Is<EWorldStage>(s => s == localGoldMedalToClear), It.Is<double>(d => d == (MockStageInfo_C.GOLD_TIME - 1) / 100.0)),
                 expectUnlock ? Times.Once : Times.Never);
+        }
+
+        private static IEnumerable<long> _getGoldenFruitUnlockIds()
+        {
+            return Enum.GetValues<GoldenFruitKind>()
+                .Where(fruit => fruit < GoldenFruitKind.MAX)
+                .Select(fruit => GoldenFruitItem.GOLDEN_FRUIT_ITEMS[fruit].Id);
+        }
+
+        private static IEnumerable<long> _getPastKeyUnlockIds()
+        {
+            return Enum.GetValues<PastKeyKind>()
+                .Where(key => key < PastKeyKind.MAX)
+                .Select(key => PastKeyItem.PAST_KEY_ITEMS[key].Id);
         }
     }
 }
