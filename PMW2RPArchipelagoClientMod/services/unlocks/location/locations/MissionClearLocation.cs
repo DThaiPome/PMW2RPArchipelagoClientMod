@@ -9,7 +9,7 @@ namespace PMW2RPArchipelagoClientMod.services.items.location.locations
         exclusiveMax: WorldConstants.MISSION_OFFSET + (long)MISSION_CAP)]
     public class MissionClearLocation : AUnlockableLocation
     {
-        public const EMissionKind MISSION_CAP = EMissionKind.Mission99;
+        public const EMissionKind MISSION_CAP = EMissionKind.Mission100;
 
         public static Dictionary<EMissionKind, MissionClearLocation> MISSION_LOCATIONS { get; private set; }
 
