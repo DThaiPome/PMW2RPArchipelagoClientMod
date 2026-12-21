@@ -14,7 +14,7 @@ namespace PMW2RPArchipelagoClientMod.services
     public class ServiceFactory
     {
         private static MelonMod _melonMod = null;
-        private static PlayerPacmanStateService _playerPacmanStateService = null;
+        private static IPlayerPacmanStateService _playerPacmanStateService = null;
         private static LevelUnlockSyncService _levelUnlockSyncService = null;
         private static ActiveSceneService _activeSceneService = null;
         private static IGameSaveDataService _gameSaveDataService = null;
@@ -33,6 +33,7 @@ namespace PMW2RPArchipelagoClientMod.services
         private static IReflectionService _reflectionService = null;
         private static GoalCheckService _goalCheckService = null;
         private static IMasterDataService _masterDataService = null;
+        private static IDeathLinkService _deathLinkService = null;
 
         public static void Init(MelonMod melonMod)
         {
@@ -96,7 +97,7 @@ namespace PMW2RPArchipelagoClientMod.services
             }
         }
 
-        public static PlayerPacmanStateService PlayerPacmanStateService
+        public static IPlayerPacmanStateService PlayerPacmanStateService
         {
             get
             {
@@ -294,6 +295,14 @@ namespace PMW2RPArchipelagoClientMod.services
                     _masterDataService = new MasterDataService();
                 }
                 return _masterDataService;
+            }
+        }
+
+        public static void InitDeathLinkService()
+        {
+            if (_deathLinkService == null)
+            {
+                _deathLinkService = new DeathLinkService(APConnectionService, PlayerPacmanStateService);
             }
         }
     }

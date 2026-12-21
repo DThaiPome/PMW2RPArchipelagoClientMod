@@ -1,9 +1,13 @@
-﻿using Archipelago.MultiClient.Net.Models;
+﻿using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
+using Archipelago.MultiClient.Net.Models;
 
 namespace PMW2RPArchipelagoClientMod.services.client
 {
     public interface IAPSessionService
     {
+        DeathLinkService DeathLinkService { get; }
+        bool IsDeathLinkEnabled { get; set; }
+
         Action OnAboutToConnect { get; set; }
         Action<IConnectionSuccessResponse> OnConnectionSuccessful { get; set; }
         Action<ItemInfo> OnItemReceived { get; set; }

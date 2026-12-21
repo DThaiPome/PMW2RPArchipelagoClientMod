@@ -384,11 +384,16 @@
 		<Compile Include="services\client\APSessionService.cs" />
 		<Compile Include="services\client\IAPSessionService.cs" />
 		<Compile Include="services\game\ActiveSceneService.cs" />
+		<Compile Include="services\game\compat\IPacmanRef.cs" />
 		<Compile Include="services\game\compat\model\IStageInfo_C.cs" />
 		<Compile Include="services\game\compat\model\StageInfo_C.cs" />
+		<Compile Include="services\game\compat\model\Vector3_C.cs" />
+		<Compile Include="services\game\compat\PlayerPacmanRef.cs" />
+		<Compile Include="services\game\DeathLinkService.cs" />
 		<Compile Include="services\game\GameSaveDataService.cs" />
 		<Compile Include="services\game\GoalCheckService.cs" />
 		<Compile Include="services\game\GoalCheckVisibilityService.cs" />
+		<Compile Include="services\game\IDeathLinkService.cs" />
 		<Compile Include="services\game\IGameSaveDataService.cs" />
 		<Compile Include="services\game\IActiveSceneService.cs" />
 		<Compile Include="services\game\compat\IMasterDataService.cs" />
@@ -449,7 +454,9 @@
 		<Compile Include="services\unlocks\registry\MapFromIdRange.cs" />
 		<Compile Include="services\unlocks\registry\WorldConstants.cs" />
 		<Compile Include="services\util\IReflectionService.cs" />
+		<Compile Include="services\util\IWatcher.cs" />
 		<Compile Include="services\util\ReflectionService.cs" />
+		<Compile Include="services\util\Watcher.cs" />
 		<Compile Include="util\PMW2RPConstants.cs" />
 		<Compile Include="util\FruitsUtil.cs" />
 		<Compile Include="util\TimeUtil.cs" />

@@ -1,4 +1,5 @@
 ﻿using Archipelago.MultiClient.Net;
+using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
 using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.Models;
@@ -20,6 +21,7 @@ namespace PMW2RPArchipelagoClientMod.services.client
         private string _password;
 
         private ArchipelagoSession _session;
+        private DeathLinkService _deathLinkService;
 
         public Action OnAboutToConnect { get; set; }
         public Action<IAPSessionService.IConnectionSuccessResponse> OnConnectionSuccessful { get; set; }
@@ -120,7 +122,7 @@ namespace PMW2RPArchipelagoClientMod.services.client
         {
             _melonMod.LoggerInstance.Error("LOST CONNECTION TO MULTIWORLD SERVER: " + reason);
         }
-        
+
         private void _onSocketError(Exception e, string message)
         {
             _melonMod.LoggerInstance.Error("LOST CONNECTION TO MULTIWORLD SERVER: " + message);
@@ -178,6 +180,8 @@ namespace PMW2RPArchipelagoClientMod.services.client
         private void _resetLoginState()
         {
             _sessionLoginTask = null;
+            _deathLinkService = null;
+            ServiceFactory.ModInstance.LoggerInstance.Msg("RESETTING DEATH LINK SERVICE");
             _loggedInSuccessfully = false;
         }
 
@@ -353,6 +357,48 @@ namespace PMW2RPArchipelagoClientMod.services.client
             get
             {
                 return string.Format("{0}:{1}", _session.Socket.Uri.Host, _session.Socket.Uri.Port);
+            }
+        }
+
+        public DeathLinkService DeathLinkService
+        {
+            get
+            {
+                if (!_loggedInSuccessfully)
+                {
+
+                    ServiceFactory.ModInstance.LoggerInstance.Msg("SKIPING DEATH LINK SERVICE GET: NOT LOGGED IN");
+                    return null;
+                }
+                if (_deathLinkService == null)
+                {
+                    ServiceFactory.ModInstance.LoggerInstance.Msg("CREATING DEATH LINK SERVICE");
+                    _deathLinkService = _session.CreateDeathLinkService();
+                }
+                return _deathLinkService;
+            }
+        }
+
+        public bool IsDeathLinkEnabled
+        {
+            get
+            {
+                return _loggedInSuccessfully && _session.ConnectionInfo.Tags.Contains("DeathLink");
+            }
+            set
+            {
+                if (!_loggedInSuccessfully)
+                {
+                    return;
+                }
+                if (value)
+                {
+                    DeathLinkService?.EnableDeathLink();
+                }
+                else
+                {
+                    DeathLinkService?.DisableDeathLink();
+                }
             }
         }
     }

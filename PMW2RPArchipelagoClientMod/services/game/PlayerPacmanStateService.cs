@@ -1,5 +1,6 @@
 ﻿using Il2Cpp;
 using PMW2RPArchipelagoClientMod.models.data;
+using PMW2RPArchipelagoClientMod.services.game.compat;
 using PMW2RPArchipelagoClientMod.services.items.item;
 using PMW2RPArchipelagoClientMod.services.items.item.items;
 
@@ -23,6 +24,10 @@ namespace PMW2RPArchipelagoClientMod.services.game
         private bool _isInMoveState;
         private bool _isUIVisible;
 
+        private bool _isDead;
+
+        public Action<IPacmanRef> OnUpdatePacman { get; set; }
+
         public PlayerPacmanStateService(IUnlocksSource unlocksSource,
             ActiveSceneService activeSceneService)
         {
@@ -44,52 +49,75 @@ namespace PMW2RPArchipelagoClientMod.services.game
             return skipEndJump;
         }
 
-        public void SetSuperDK(PlayerPacman __instance)
+        public void UpdatePacman(IPacmanRef pacman)
         {
-            _setSuperDKDefaults(__instance);
+            _updateState(pacman);
+            _runPacActions(pacman);
+        }
+
+        private void _updateState(IPacmanRef pacman)
+        {
+            _setSuperDK(pacman);
+            _updateMoveState(pacman);
+            _updateDeadState(pacman);
+        }
+
+        private void _setSuperDK(IPacmanRef pacman)
+        {
+            _setSuperDKDefaults(pacman);
             if (MovesetItem.GetDolphinKickLevel(_unlocksSource) != ProgressiveDolphinKick.SuperDolphinKick)
             {
-                __instance.scSwimSDKChargeTimeMin = -1;
-                __instance.scSwimSDKChargeTimeMax = -1;
-                __instance.scSwimSDK2SDKTimeMin = -1;
-                __instance.scSwimSDK2SDKTimeMax = -1;
-                __instance.scSwimDK2SDKTimeMin = -1;
-                __instance.scSwimDK2SDKTimeMax = -1;
+                pacman.scSwimSDKChargeTimeMin = -1;
+                pacman.scSwimSDKChargeTimeMax = -1;
+                pacman.scSwimSDK2SDKTimeMin = -1;
+                pacman.scSwimSDK2SDKTimeMax = -1;
+                pacman.scSwimDK2SDKTimeMin = -1;
+                pacman.scSwimDK2SDKTimeMax = -1;
             }
             else
             {
-                __instance.scSwimSDKChargeTimeMin = _scSwimSDKChargeTimeMin;
-                __instance.scSwimSDKChargeTimeMax = _scSwimSDKChargeTimeMax;
-                __instance.scSwimSDK2SDKTimeMin = _scSwimSDK2SDKTimeMin;
-                __instance.scSwimSDK2SDKTimeMax = _scSwimSDK2SDKTimeMax;
-                __instance.scSwimDK2SDKTimeMin = _scSwimDK2SDKTimeMin;
-                __instance.scSwimDK2SDKTimeMax = _scSwimDK2SDKTimeMax;
+                pacman.scSwimSDKChargeTimeMin = _scSwimSDKChargeTimeMin;
+                pacman.scSwimSDKChargeTimeMax = _scSwimSDKChargeTimeMax;
+                pacman.scSwimSDK2SDKTimeMin = _scSwimSDK2SDKTimeMin;
+                pacman.scSwimSDK2SDKTimeMax = _scSwimSDK2SDKTimeMax;
+                pacman.scSwimDK2SDKTimeMin = _scSwimDK2SDKTimeMin;
+                pacman.scSwimDK2SDKTimeMax = _scSwimDK2SDKTimeMax;
             }
         }
 
-        private void _setSuperDKDefaults(PlayerPacman __instance)
+        private void _setSuperDKDefaults(IPacmanRef pacman)
         {
             if (_superDKSet)
             {
                 return;
             }
             _superDKSet = true;
-            _scSwimSDKChargeTimeMin = __instance.scSwimSDKChargeTimeMin;
-            _scSwimSDKChargeTimeMax = __instance.scSwimSDKChargeTimeMax;
-            _scSwimSDK2SDKTimeMin = __instance.scSwimSDK2SDKTimeMin;
-            _scSwimSDK2SDKTimeMax = __instance.scSwimSDK2SDKTimeMax;
-            _scSwimDK2SDKTimeMin = __instance.scSwimDK2SDKTimeMin;
-            _scSwimDK2SDKTimeMax = __instance.scSwimDK2SDKTimeMax;
+            _scSwimSDKChargeTimeMin = pacman.scSwimSDKChargeTimeMin;
+            _scSwimSDKChargeTimeMax = pacman.scSwimSDKChargeTimeMax;
+            _scSwimSDK2SDKTimeMin = pacman.scSwimSDK2SDKTimeMin;
+            _scSwimSDK2SDKTimeMax = pacman.scSwimSDK2SDKTimeMax;
+            _scSwimDK2SDKTimeMin = pacman.scSwimDK2SDKTimeMin;
+            _scSwimDK2SDKTimeMax = pacman.scSwimDK2SDKTimeMax;
         }
 
-        public void UpdateState(PlayerPacman __instance)
+        private void _updateMoveState(IPacmanRef pacman)
         {
-            _isInMoveState = !__instance.IsState(PlayerPacman.EState.NoMoveMotion);
+            _isInMoveState = !pacman.IsState(PlayerPacman.EState.NoMoveMotion);
+        }
+
+        private void _updateDeadState(IPacmanRef pacman)
+        {
+            _isDead = pacman.IsDead();
         }
 
         public void UpdateUIVisible(bool visible)
         {
             _isUIVisible = visible && _activeSceneService.InNonVillageStage;
+        }
+
+        private void _runPacActions(IPacmanRef pacman)
+        {
+            OnUpdatePacman?.Invoke(pacman);
         }
 
         public bool IsInMoveState
@@ -99,5 +127,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 return _isInMoveState && _isUIVisible && !PlayerManager.IsDead() && !PlayerManager.IsGoal();
             }
         }
+
+        public bool IsDead => _isDead;
     }
 }

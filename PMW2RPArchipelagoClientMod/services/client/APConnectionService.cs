@@ -1,4 +1,5 @@
-﻿using Archipelago.MultiClient.Net.Models;
+﻿using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
+using Archipelago.MultiClient.Net.Models;
 using MelonLoader;
 using PMW2RPArchipelagoClientMod.models.data;
 
@@ -10,6 +11,7 @@ namespace PMW2RPArchipelagoClientMod.services.client
         private IAPSessionService _apSessionService;
 
         private Dictionary<string, object> _slotData;
+        private string _slotName;
 
         private List<ItemInfo> _initItems = new List<ItemInfo>();
 
@@ -22,6 +24,7 @@ namespace PMW2RPArchipelagoClientMod.services.client
         public Action<IReadOnlyList<long>> InitLocations { get; set; }
         public Action<ItemInfo> ItemReceived { get; set; }
         public Action<long> LocationCheckedRemotely { get; set; }
+        public Action DeathLinkReceived { get; set; }
 
         public GoalBossOption? GoalBoss => _goalBossOption;
         public bool? IsLevelRando => _isLevelRando;
@@ -56,12 +59,20 @@ namespace PMW2RPArchipelagoClientMod.services.client
         private void _onLoginSuccess(IAPSessionService.IConnectionSuccessResponse response)
         {
             _slotData = new Dictionary<string, object>(response.SlotData);
+            _slotName = response.SlotName;
+            _apSessionService.DeathLinkService.OnDeathLinkReceived += _onDeathLinkReceived;
+            _apSessionService.IsDeathLinkEnabled = IsDeathLink ?? false;
             OnConnect?.Invoke();
             InitLocations?.Invoke(response.LocationsCleared);
             lock(_xItemsInitializedLock)
             {
                 _xCanInitItems = true;
             }
+        }
+
+        private void _onDeathLinkReceived(DeathLink deathLink)
+        {
+            DeathLinkReceived?.Invoke();
         }
 
         private void _onItemReceived(ItemInfo item)
@@ -124,6 +135,26 @@ namespace PMW2RPArchipelagoClientMod.services.client
             _apSessionService.SetGoalAchieved();
         }
 
+        public void SendDeathLink(string reasonTemplate)
+        {
+            _sendDeathLink(reasonTemplate);
+        }
+
+        public void SendDeathLink()
+        {
+            _sendDeathLink("{0} died");
+        }
+
+        private void _sendDeathLink(string reasonTemplate)
+        {
+            if (_slotName == null)
+            {
+                ServiceFactory.ModInstance.LoggerInstance.Msg("SKIPING DEATH LINK SEND: NO SLOT NAME");
+                return;
+            }
+            _apSessionService.DeathLinkService?.SendDeathLink(new DeathLink(_slotName, String.Format(reasonTemplate, _slotName)));
+        }
+
         private GoalBossOption? _goalBossOption
         {
             get
@@ -156,6 +187,23 @@ namespace PMW2RPArchipelagoClientMod.services.client
                 }
                 return isLevelRando == 1;
             }
-        } 
+        }
+
+        public bool? IsDeathLink
+        {
+            get
+            {
+                if (_slotData == null)
+                {
+                    return null;
+                }
+                long? isLevelRando = (long?)_slotData.GetValueOrDefault("death_link", null);
+                if (isLevelRando == null)
+                {
+                    return null;
+                }
+                return isLevelRando == 1;
+            }
+        }
     }
 }

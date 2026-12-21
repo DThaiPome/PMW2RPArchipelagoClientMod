@@ -1,4 +1,4 @@
-﻿using Il2Cpp;
+﻿using PMW2RPArchipelagoClientMod.services.game.compat;
 
 namespace PMW2RPArchipelagoClientMod.services.game
 {
@@ -6,9 +6,12 @@ namespace PMW2RPArchipelagoClientMod.services.game
     {
         void PushSkipEndJump();
         bool PopSkipEndJump();
-        void SetSuperDK(PlayerPacman __instance);
-        void UpdateState(PlayerPacman __instance);
+        void UpdatePacman(IPacmanRef pacman);
         void UpdateUIVisible(bool visible);
+
+        Action<IPacmanRef> OnUpdatePacman { get; set; }
+
         bool IsInMoveState { get; }
+        bool IsDead { get; }
     }
 }

@@ -12,6 +12,7 @@ namespace PMW2RPArchipelagoClientMod
         {
             ServiceFactory.Init(this);
             ServiceFactory.IdMapperService.Init();
+            ServiceFactory.InitDeathLinkService();
             LoggerInstance.Msg("Initialized PMW2RPArchipelagoClientMod.");
         }
 
