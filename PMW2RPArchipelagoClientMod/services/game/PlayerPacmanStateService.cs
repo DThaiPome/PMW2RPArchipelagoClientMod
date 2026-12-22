@@ -102,7 +102,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
 
         private void _updateMoveState(IPacmanRef pacman)
         {
-            _isInMoveState = !pacman.IsState(PlayerPacman.EState.NoMoveMotion);
+            _isInMoveState = pacman.IsInControlState();
         }
 
         private void _updateDeadState(IPacmanRef pacman)

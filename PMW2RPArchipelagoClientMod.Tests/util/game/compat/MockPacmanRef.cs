@@ -63,5 +63,15 @@ namespace PMW2RPArchipelagoClientMod.Tests.util.game.compat
         {
             return new Vector3_C();
         }
+
+        public bool IsInControlState()
+        {
+            return true;
+        }
+
+        public void Kill()
+        {
+            return;
+        }
     }
 }

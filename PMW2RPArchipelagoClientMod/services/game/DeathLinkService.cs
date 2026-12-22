@@ -1,5 +1,4 @@
-﻿using Il2Cpp;
-using PMW2RPArchipelagoClientMod.services.client;
+﻿using PMW2RPArchipelagoClientMod.services.client;
 using PMW2RPArchipelagoClientMod.services.game.compat;
 using PMW2RPArchipelagoClientMod.services.util;
 
@@ -49,7 +48,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
             {
                 ServiceFactory.ModInstance.LoggerInstance.Msg("RUNNING QUEUED DEATH");
                 _runningReceivedDeath = true;
-                pacman.SetDamageCommon(EPacmanDamage.SnowBallDead, pacman.GetForwardVec(), pacman.GetPosition());
+                pacman.Kill();
             }
             _deathQueued = false;
         }

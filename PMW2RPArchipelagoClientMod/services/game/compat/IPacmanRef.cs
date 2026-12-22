@@ -1,5 +1,4 @@
-﻿using Il2Cpp;
-using PMW2RPArchipelagoClientMod.services.game.compat.model;
+﻿using PMW2RPArchipelagoClientMod.services.game.compat.model;
 
 namespace PMW2RPArchipelagoClientMod.services.game.compat
 {
@@ -12,9 +11,9 @@ namespace PMW2RPArchipelagoClientMod.services.game.compat
         float scSwimDK2SDKTimeMin { get; set; }
         float scSwimDK2SDKTimeMax { get; set; }
 
-        bool IsState(PlayerPacman.EState state);
+        bool IsInControlState();
         bool IsDead();
-        void SetDamageCommon(EPacmanDamage damage, Vector3_C damageVec, Vector3_C damagePos);
+        void Kill();
         Vector3_C GetForwardVec();
         Vector3_C GetForwardVec(ref Vector3_C v);
         Vector3_C GetPosition();

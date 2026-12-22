@@ -38,13 +38,6 @@ namespace PMW2RPArchipelagoClientMod.services.game.compat
             return _pacman.IsState(state);
         }
 
-        public void SetDamageCommon(EPacmanDamage damage, Vector3_C damageVec, Vector3_C damagePos)
-        {
-            _syncVecs(ref _damageVec, damageVec);
-            _syncVecs(ref _damagePos, damageVec);
-            _pacman.SetDamageCommon(damage, _damageVec, _damagePos);
-        }
-
         private static void _syncVecs(ref Vector3 a, Vector3_C b)
         {
             a.x = b.x;
@@ -81,6 +74,16 @@ namespace PMW2RPArchipelagoClientMod.services.game.compat
         {
             Vector3_C v = new Vector3_C();
             return GetPosition(ref v);
+        }
+
+        public bool IsInControlState()
+        {
+            return !_pacman.IsState(PlayerPacman.EState.NoMoveMotion);
+        }
+
+        public void Kill()
+        {
+            _pacman.SetDamageCommon(EPacmanDamage.SnowBallDead, _pacman.GetForwardVec(), _pacman.GetPosition());
         }
     }
 }
