@@ -34,6 +34,7 @@ namespace PMW2RPArchipelagoClientMod.services
         private static GoalCheckService _goalCheckService = null;
         private static IMasterDataService _masterDataService = null;
         private static IDeathLinkService _deathLinkService = null;
+        private static IStageStateManagerService _stageStateManagerService = null;
 
         public static void Init(MelonMod melonMod)
         {
@@ -302,7 +303,19 @@ namespace PMW2RPArchipelagoClientMod.services
         {
             if (_deathLinkService == null)
             {
-                _deathLinkService = new DeathLinkService(APConnectionService, PlayerPacmanStateService);
+                _deathLinkService = new DeathLinkService(APConnectionService, PlayerPacmanStateService, StageStateManagerService);
+            }
+        }
+
+        public static IStageStateManagerService StageStateManagerService
+        {
+            get
+            {
+                if (_stageStateManagerService == null)
+                {
+                    _stageStateManagerService = new StageStateManagerService();
+                }
+                return _stageStateManagerService;
             }
         }
     }

@@ -1,8 +1,7 @@
 ﻿using Il2Cpp;
-using PMW2RPArchipelagoClientMod.services.game.compat.model;
 using UnityEngine;
 
-namespace PMW2RPArchipelagoClientMod.services.game.compat
+namespace PMW2RPArchipelagoClientMod.services.game.compat.model
 {
     public class PlayerPacMarineRef : IPacmanRef
     {

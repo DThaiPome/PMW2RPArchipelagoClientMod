@@ -1,5 +1,6 @@
 ﻿using PMW2RPArchipelagoClientMod.services.client;
 using PMW2RPArchipelagoClientMod.services.game.compat;
+using PMW2RPArchipelagoClientMod.services.game.compat.model;
 using PMW2RPArchipelagoClientMod.services.util;
 
 namespace PMW2RPArchipelagoClientMod.services.game
@@ -8,16 +9,19 @@ namespace PMW2RPArchipelagoClientMod.services.game
     {
         private IAPConnectionService _apConnectionService;
         private IPlayerPacmanStateService _playerPacmanStateService;
+        private IStageStateManagerService _stageStateManagerService;
 
         private bool _deathQueued = false;
         private bool _runningReceivedDeath = false;
         private IWatcher<bool> _isDeadWatcher;
 
         public DeathLinkService(IAPConnectionService apConnectionService,
-            IPlayerPacmanStateService playerPacmanStateService)
+            IPlayerPacmanStateService playerPacmanStateService,
+            IStageStateManagerService stageStateManagerService)
         {
             _apConnectionService = apConnectionService;
             _playerPacmanStateService = playerPacmanStateService;
+            _stageStateManagerService = stageStateManagerService;
 
             _apConnectionService.DeathLinkReceived += _onReceiveDeathLink;
             _playerPacmanStateService.OnUpdatePacman += _onUpdatePacman;
@@ -49,6 +53,7 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 ServiceFactory.ModInstance.LoggerInstance.Msg("RUNNING QUEUED DEATH");
                 _runningReceivedDeath = true;
                 pacman.Kill();
+                _stageStateManagerService.m_lifeDiff++;
             }
             _deathQueued = false;
         }

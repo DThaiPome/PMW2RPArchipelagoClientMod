@@ -1,6 +1,6 @@
 ﻿using Il2Cpp;
 using PMW2RPArchipelagoClientMod.models.data;
-using PMW2RPArchipelagoClientMod.services.game.compat;
+using PMW2RPArchipelagoClientMod.services.game.compat.model;
 using PMW2RPArchipelagoClientMod.services.items.item;
 using PMW2RPArchipelagoClientMod.services.items.item.items;
 

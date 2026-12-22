@@ -1,6 +1,4 @@
-﻿using PMW2RPArchipelagoClientMod.services.game.compat.model;
-
-namespace PMW2RPArchipelagoClientMod.services.game.compat
+﻿namespace PMW2RPArchipelagoClientMod.services.game.compat.model
 {
     public interface IPacmanRef
     {

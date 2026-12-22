@@ -1,4 +1,4 @@
-﻿using PMW2RPArchipelagoClientMod.services.game.compat;
+﻿using PMW2RPArchipelagoClientMod.services.game.compat.model;
 
 namespace PMW2RPArchipelagoClientMod.services.game
 {

@@ -1,9 +1,8 @@
 ﻿using Il2Cpp;
-using PMW2RPArchipelagoClientMod.services.game.compat;
 using PMW2RPArchipelagoClientMod.services.game.compat.model;
 using UnityEngine;
 
-namespace PMW2RPArchipelagoClientMod.Tests.util.game.compat
+namespace PMW2RPArchipelagoClientMod.Tests.util.game.compat.model
 {
     public class MockPacmanRef : IPacmanRef
     {

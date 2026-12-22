@@ -1,7 +1,7 @@
 ﻿using HarmonyLib;
 using Il2Cpp;
 using PMW2RPArchipelagoClientMod.services;
-using PMW2RPArchipelagoClientMod.services.game.compat;
+using PMW2RPArchipelagoClientMod.services.game.compat.model;
 
 namespace PMW2RPArchipelagoClientMod.patches.Patch_PlayerPacman
 {

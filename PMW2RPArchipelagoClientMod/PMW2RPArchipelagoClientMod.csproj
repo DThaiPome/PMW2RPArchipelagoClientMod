@@ -385,12 +385,14 @@
 		<Compile Include="services\client\APSessionService.cs" />
 		<Compile Include="services\client\IAPSessionService.cs" />
 		<Compile Include="services\game\ActiveSceneService.cs" />
-		<Compile Include="services\game\compat\IPacmanRef.cs" />
+		<Compile Include="services\game\compat\IStageStateManagerService.cs" />
+		<Compile Include="services\game\compat\model\IPacmanRef.cs" />
 		<Compile Include="services\game\compat\model\IStageInfo_C.cs" />
 		<Compile Include="services\game\compat\model\StageInfo_C.cs" />
 		<Compile Include="services\game\compat\model\Vector3_C.cs" />
-		<Compile Include="services\game\compat\PlayerPacmanRef.cs" />
-		<Compile Include="services\game\compat\PlayerPacMarineRef.cs" />
+		<Compile Include="services\game\compat\model\PlayerPacmanRef.cs" />
+		<Compile Include="services\game\compat\model\PlayerPacMarineRef.cs" />
+		<Compile Include="services\game\compat\StageStateManagerService.cs" />
 		<Compile Include="services\game\DeathLinkService.cs" />
 		<Compile Include="services\game\GameSaveDataService.cs" />
 		<Compile Include="services\game\GoalCheckService.cs" />
