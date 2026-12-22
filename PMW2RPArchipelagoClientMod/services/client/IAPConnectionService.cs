@@ -22,5 +22,6 @@ namespace PMW2RPArchipelagoClientMod.services.client
         GoalBossOption? GoalBoss { get; }
         bool? IsLevelRando { get; }
         bool? IsDeathLink { get; }
+        int? DeathLinkAmnesty { get; }
     }
 }

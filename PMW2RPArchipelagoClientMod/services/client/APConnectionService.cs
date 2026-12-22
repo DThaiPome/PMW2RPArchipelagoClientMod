@@ -197,12 +197,29 @@ namespace PMW2RPArchipelagoClientMod.services.client
                 {
                     return null;
                 }
-                long? isLevelRando = (long?)_slotData.GetValueOrDefault("death_link", null);
-                if (isLevelRando == null)
+                long? isDeathLink = (long?)_slotData.GetValueOrDefault("death_link", null);
+                if (isDeathLink == null)
                 {
                     return null;
                 }
-                return isLevelRando == 1;
+                return isDeathLink == 1;
+            }
+        }
+
+        public int? DeathLinkAmnesty
+        {
+            get
+            {
+                if (_slotData == null)
+                {
+                    return null;
+                }
+                long? deathLinkAmnesty = (long?)_slotData.GetValueOrDefault("death_link_amnesty", null);
+                if (deathLinkAmnesty == null)
+                {
+                    return null;
+                }
+                return (int)deathLinkAmnesty;
             }
         }
     }

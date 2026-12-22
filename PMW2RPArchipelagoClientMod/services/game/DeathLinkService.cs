@@ -15,6 +15,8 @@ namespace PMW2RPArchipelagoClientMod.services.game
         private bool _runningReceivedDeath = false;
         private IWatcher<bool> _isDeadWatcher;
 
+        private int _deathCount = 0;
+
         public DeathLinkService(IAPConnectionService apConnectionService,
             IPlayerPacmanStateService playerPacmanStateService,
             IStageStateManagerService stageStateManagerService)
@@ -90,7 +92,11 @@ namespace PMW2RPArchipelagoClientMod.services.game
                 return;
             }
 
-            _apConnectionService.SendDeathLink();
+            if (++_deathCount > (_apConnectionService.DeathLinkAmnesty ?? 0))
+            {
+                _deathCount = 0;
+                _apConnectionService.SendDeathLink();
+            }
         }
     }
 }
