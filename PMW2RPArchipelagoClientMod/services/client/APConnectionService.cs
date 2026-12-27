@@ -149,7 +149,6 @@ namespace PMW2RPArchipelagoClientMod.services.client
         {
             if (_slotName == null)
             {
-                ServiceFactory.ModInstance.LoggerInstance.Msg("SKIPING DEATH LINK SEND: NO SLOT NAME");
                 return;
             }
             _apSessionService.DeathLinkService?.SendDeathLink(new DeathLink(_slotName, String.Format(reasonTemplate, _slotName)));

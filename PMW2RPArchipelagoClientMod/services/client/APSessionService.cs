@@ -181,7 +181,6 @@ namespace PMW2RPArchipelagoClientMod.services.client
         {
             _sessionLoginTask = null;
             _deathLinkService = null;
-            ServiceFactory.ModInstance.LoggerInstance.Msg("RESETTING DEATH LINK SERVICE");
             _loggedInSuccessfully = false;
         }
 
@@ -366,13 +365,10 @@ namespace PMW2RPArchipelagoClientMod.services.client
             {
                 if (!_loggedInSuccessfully)
                 {
-
-                    ServiceFactory.ModInstance.LoggerInstance.Msg("SKIPING DEATH LINK SERVICE GET: NOT LOGGED IN");
                     return null;
                 }
                 if (_deathLinkService == null)
                 {
-                    ServiceFactory.ModInstance.LoggerInstance.Msg("CREATING DEATH LINK SERVICE");
                     _deathLinkService = _session.CreateDeathLinkService();
                 }
                 return _deathLinkService;
