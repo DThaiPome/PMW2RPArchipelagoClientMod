@@ -52,7 +52,6 @@ namespace PMW2RPArchipelagoClientMod.services.game
             }
             if (!pacman.IsDead())
             {
-                ServiceFactory.ModInstance.LoggerInstance.Msg("RUNNING QUEUED DEATH");
                 _runningReceivedDeath = true;
                 pacman.Kill();
                 _stageStateManagerService.m_lifeDiff++;
@@ -62,7 +61,6 @@ namespace PMW2RPArchipelagoClientMod.services.game
 
         private void _onReceiveDeathLink()
         {
-            ServiceFactory.ModInstance.LoggerInstance.Msg("DEATH LINK RECEIVED");
             if (!(_apConnectionService.IsDeathLink ?? false))
             {
                 return;
@@ -72,27 +70,23 @@ namespace PMW2RPArchipelagoClientMod.services.game
 
         private void _onDeadStateChanged(bool isDead)
         {
-            ServiceFactory.ModInstance.LoggerInstance.Msg("DEATH STATE CHANGED: " + isDead);
             if (!(_apConnectionService.IsDeathLink ?? false))
             {
-                ServiceFactory.ModInstance.LoggerInstance.Msg("SKIPING DEATH LINK SEND: DEATH LINK DISABLED");
                 return;
             }
 
             if (!isDead)
             {
-                ServiceFactory.ModInstance.LoggerInstance.Msg("SKIPING DEATH LINK SEND: NOT DEAD");
                 _runningReceivedDeath = false;
                 return;
             }
             
             if (_runningReceivedDeath)
             {
-                ServiceFactory.ModInstance.LoggerInstance.Msg("SKIPING DEATH LINK SEND: ALREADY RUNNIN A RECEIVED DEATH");
                 return;
             }
 
-            if (++_deathCount > (_apConnectionService.DeathLinkAmnesty ?? 0))
+            if (++_deathCount >= (_apConnectionService.DeathLinkAmnesty ?? 0))
             {
                 _deathCount = 0;
                 _apConnectionService.SendDeathLink();
